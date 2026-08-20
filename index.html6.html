@@ -1,0 +1,832 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>SS Coaching Center</title>
+<meta name="theme-color" content="#16324F" />
+
+<style>
+  :root{
+    --navy:#16324F; --navy-dark:#0E2338; --navy-light:#264a6e;
+    --bg:#EFF3EF;
+    --amber:#E08E1E; --amber-dark:#B96F0F; --amber-bg:#FCEFD9;
+    --green:#2F855A; --green-bg:#E4F3EA;
+    --red:#C0392B; --red-bg:#FBE7E4;
+    --gray:#6B7C76;
+    --border:#E7ECE8; --border2:#E2E8E4;
+    --muted-bg:#F5F7F6;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; background:var(--bg); }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    overscroll-behavior-y:contain; color:var(--navy); min-height:100vh;
+  }
+  ::-webkit-scrollbar{ display:none; }
+  button,input,select,textarea{ font-family:inherit; }
+  button{ -webkit-appearance:none; appearance:none; }
+  a{ color:inherit; }
+
+  @keyframes marquee{ 0%{ transform:translateX(0); } 100%{ transform:translateX(-50%); } }
+  .marquee-wrap{ background:#fff; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,.04); border:1px solid var(--border); overflow:hidden; padding:10px 0; }
+  .marquee-track{ display:flex; width:max-content; animation:marquee 22s linear infinite; }
+  .marquee-wrap:hover .marquee-track{ animation-play-state:paused; }
+  .marquee-item{ display:flex; align-items:center; gap:6px; padding:0 16px; font-size:14px; font-weight:600; white-space:nowrap; border-right:1px solid #EDF1EF; }
+
+  .app{ min-height:100vh; background:var(--bg); color:var(--navy); display:flex; flex-direction:column; }
+  .main{ flex:1; overflow-y:auto; padding:16px; padding-bottom:96px; max-width:680px; width:100%; margin:0 auto; }
+
+  .header{ background:linear-gradient(135deg,var(--navy),var(--navy-dark)); color:#fff; padding:24px 20px 36px; border-radius:0 0 28px 28px; box-shadow:0 10px 25px -5px rgba(0,0,0,.15); position:relative; overflow:hidden; }
+  .header-inner{ max-width:680px; margin:0 auto; position:relative; display:flex; align-items:center; gap:12px; }
+  .header-logo{ width:44px; height:44px; border-radius:16px; box-shadow:0 4px 6px rgba(0,0,0,.15); background:rgba(255,255,255,.15); display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:20px; color:#fff; }
+  .header-greet{ color:#9FB6C9; font-size:11px; font-weight:500; margin:0; }
+  .header-title{ font-size:18px; font-weight:700; line-height:1.2; margin:0; }
+  .header-name{ color:var(--amber); font-size:14px; font-weight:700; margin:12px 0 0; }
+
+  .bottom-nav{ position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,.95); backdrop-filter:blur(6px); border-top:1px solid var(--border2); padding:8px; padding-bottom:max(8px,env(safe-area-inset-bottom)); z-index:40; }
+  .bottom-nav-inner{ max-width:680px; margin:0 auto; display:flex; justify-content:space-between; }
+  .nav-btn{ flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 12px; border-radius:12px; border:none; background:none; color:var(--gray); cursor:pointer; }
+  .nav-btn.active{ background:var(--amber-bg); color:var(--amber-dark); font-weight:bold; }
+  .nav-icon{ font-size:18px; line-height:1; }
+  .nav-label{ font-size:10px; font-weight:600; }
+
+  .toast{ position:fixed; bottom:96px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; font-size:14px; padding:8px 16px; border-radius:999px; box-shadow:0 10px 15px rgba(0,0,0,.15); z-index:100; }
+
+  .stack-md>*+*{ margin-top:16px; } .stack-sm>*+*{ margin-top:12px; } .stack-xs>*+*{ margin-top:8px; }
+  .card{ background:#fff; border-radius:16px; padding:14px; box-shadow:0 1px 2px rgba(0,0,0,.04); border:1px solid var(--border); }
+  
+  .stats-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .stat-card{ background:#fff; border-radius:16px; padding:14px; box-shadow:0 1px 2px rgba(0,0,0,.04); border:1px solid var(--border); cursor:pointer; }
+  .stat-top{ display:flex; align-items:center; justify-content:space-between; }
+  .stat-label{ font-size:11px; color:var(--gray); font-weight:500; margin:0; }
+  .stat-value{ font-weight:700; font-size:20px; margin:4px 0 0; }
+
+  .quick-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .quick-btn{ background:#fff; border:1px solid var(--border); border-radius:16px; padding:12px 4px; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; }
+
+  .btn{ padding:10px 14px; border-radius:12px; font-weight:600; font-size:13px; border:none; cursor:pointer; }
+  .btn-row{ display:flex; gap:8px; padding-top:8px; }
+  .btn-row .btn{ flex:1; }
+  .btn-block{ width:100%; padding:12px; border-radius:14px; }
+  .btn-primary{ background:var(--navy); color:#fff; }
+  .btn-secondary{ background:#fff; border:1px solid var(--border2); color:var(--navy); }
+  .btn-danger{ background:var(--red); color:#fff; }
+  .btn-green{ background:var(--green); color:#fff; }
+  .btn-add{ background:var(--navy); color:#fff; padding:8px 14px; border-radius:10px; font-size:13px; font-weight:600; border:none; cursor:pointer; }
+  .btn-disabled{ opacity:0.85; cursor:default!important; }
+
+  .field .label{ display:block; font-size:11px; font-weight:600; color:var(--gray); margin-bottom:4px; }
+  .input,.input-plain{ width:100%; background:#fff; border-radius:12px; padding:10px 14px; font-size:14px; border:1px solid var(--border2); }
+  .input-plain{ background:var(--muted-bg); border:none; }
+  .form-grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  .pill-scroll{ display:flex; gap:6px; overflow-x:auto; }
+  .pill{ font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; white-space:nowrap; border:none; background:var(--muted-bg); color:var(--gray); cursor:pointer; }
+  .pill.outline{ background:#fff; border:1px solid var(--border2); }
+  .pill.active{ background:var(--navy); color:#fff; }
+
+  .hint{ font-size:12px; color:var(--gray); margin:0; }
+  .empty-note{ text-align:center; font-size:13px; color:var(--gray); padding:32px 0; margin:0; }
+
+  .avatar{ border-radius:50%; flex-shrink:0; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.15); object-fit:cover; }
+  .avatar-fallback{ background:linear-gradient(135deg,var(--navy),var(--navy-light)); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; }
+
+  .badge{ font-size:10px; font-weight:700; padding:2px 8px; border-radius:999px; }
+  .badge-green{ background:var(--green-bg); color:var(--green); }
+  .badge-amber{ background:var(--amber-bg); color:var(--amber-dark); }
+  .badge-gray{ background:var(--border); color:var(--gray); }
+  .badge-red{ background:var(--red-bg); color:var(--red); }
+
+  .table-responsive{ width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:8px; }
+  .data-table{ width:100%; border-collapse:collapse; text-align:left; font-size:12px; white-space:nowrap; }
+  .data-table th{ background:#FAFCFB; color:#5C6E68; font-weight:600; padding:10px 8px; border-bottom:1px solid var(--border); }
+  .data-table td{ padding:9px 8px; border-bottom:1px solid #F0F4F2; vertical-align:middle; }
+
+  .fee-list-card{ background:#fff; border-radius:16px; padding:12px 14px; box-shadow:0 1px 2px rgba(0,0,0,.04); border:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+  .fee-action-btn{ padding:5px 10px; font-size:11px; font-weight:600; border-radius:8px; border:none; cursor:pointer; }
+  .fee-btn-pay{ background:var(--green-bg); color:var(--green); }
+  .fee-btn-edit{ background:#EDF2F7; color:var(--navy); }
+  .fee-btn-view{ background:var(--amber-bg); color:var(--amber-dark); }
+
+  .modal-overlay{ position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:60; padding:16px; }
+  .ledger-modal{ background:#fff; border-radius:20px; padding:18px; max-width:650px; width:100%; max-height:90vh; overflow-y:auto; }
+  .ledger-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .ledger-mini-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
+  .ledger-mini-box{ background:var(--muted-bg); padding:8px 10px; border-radius:10px; }
+  .ledger-mini-label{ font-size:11px; color:var(--gray); margin:0; }
+  .ledger-mini-val{ font-size:14px; font-weight:700; margin:2px 0 0; }
+
+  .lang-toggle{ position:absolute; top:20px; right:20px; display:flex; background:rgba(255,255,255,.14); border-radius:999px; padding:2px; z-index:2; }
+  .lang-btn{ border:none; background:none; color:rgba(255,255,255,.75); font-size:11px; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer; }
+  .lang-btn.active{ background:var(--amber); color:#fff; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+(function(){
+"use strict";
+
+function addMonths(d, n){
+  const dt = new Date(d);
+  const day = dt.getDate();
+  dt.setMonth(dt.getMonth() + n);
+  if (dt.getDate() < day) dt.setDate(0);
+  return dt;
+}
+function fmt(d){ 
+  return new Date(d).toLocaleDateString(lang() === "en" ? "en-GB" : "hi-IN", { day: "2-digit", month: "short", year: "numeric" }); 
+}
+function fmtMonth(d){ 
+  return new Date(d).toLocaleDateString(lang() === "en" ? "en-US" : "hi-IN", { month: "long", year: "numeric" }); 
+}
+function isoDate(d){ return new Date(d).toISOString().slice(0, 10); }
+function startOfDay(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
+function daysBetween(a, b){ return Math.round((startOfDay(b) - startOfDay(a)) / 86400000); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+function feeInfo(student, payments, today){
+  today = today || new Date();
+  const join = new Date(student.joiningDate);
+  const t = startOfDay(today);
+  let count = 0;
+  while (daysBetween(addMonths(join, count + 1), t) >= 0) count++;
+  const totalExpected = count * student.monthlyFee;
+  const totalPaid = payments.filter(p => p.studentId === student.id).reduce((s, p) => s + Number(p.amount), 0);
+  const outstanding = Math.max(0, totalExpected - totalPaid);
+  const nextDue = addMonths(join, count + (outstanding > 0 ? 0 : 1));
+  let status = "Paid";
+  if (outstanding > 0) status = totalPaid > 0 ? "Partial" : count === 0 ? "Pending" : "Overdue";
+  if (count === 0 && outstanding === 0) status = "Paid";
+  const daysToNext = daysBetween(t, nextDue);
+  return { totalExpected, totalPaid, outstanding, nextDue, status, daysToNext, count };
+}
+
+function getMonthlyLedger(student, payments){
+  const join = new Date(student.joiningDate);
+  const today = new Date();
+  let months = [];
+  let cur = new Date(join);
+  let runningPaid = payments.filter(p => p.studentId === student.id).reduce((s, p) => s + Number(p.amount), 0);
+  let totalExpectedCount = 0;
+
+  while (daysBetween(cur, today) >= 0 || totalExpectedCount === 0) {
+    let dueDate = isoDate(cur);
+    let mName = fmtMonth(cur);
+    let fee = student.monthlyFee;
+    let monthPay = 0;
+
+    if (runningPaid >= fee) {
+      monthPay = fee;
+      runningPaid -= fee;
+    } else if (runningPaid > 0) {
+      monthPay = runningPaid;
+      runningPaid = 0;
+    }
+
+    let bal = Math.max(0, fee - monthPay);
+    let status = "Pending";
+    if (bal === 0) status = "Paid";
+    else if (monthPay > 0) status = "Partial";
+
+    months.push({
+      monthName: mName,
+      dueDate: dueDate,
+      fee: fee,
+      payment: monthPay,
+      balance: bal,
+      status: status
+    });
+
+    cur = addMonths(cur, 1);
+    totalExpectedCount++;
+    if (totalExpectedCount > 60) break;
+  }
+  return months;
+}
+
+const STORE_KEY = "ss-coaching-data-v1";
+const IDB_NAME = "ss-coaching-db";
+const IDB_STORE = "kv";
+
+function emptyData(){
+  return {
+    settings: { name: "SS Coaching Center", teacher: "Sachin & Sajan", currency: "₹", lang: "en" },
+    students: [
+      { id: "s1", status: "Active", name: "Khushbu kumari", parentName: "Tipan Ravidas", mobile: "8092796968", className: "6", batch: "7", joiningDate: "2025-12-08", monthlyFee: 200, photo: null },
+      { id: "s2", status: "Active", name: "Rohit kumar", parentName: "", mobile: "", className: "8", batch: "", joiningDate: "2025-08-19", monthlyFee: 200, photo: null },
+      { id: "s3", status: "Active", name: "Manisha kumari", parentName: "", mobile: "", className: "7", batch: "", joiningDate: "2026-07-20", monthlyFee: 250, photo: null },
+      { id: "s4", status: "Active", name: "Suman kumar", parentName: "", mobile: "", className: "9", batch: "", joiningDate: "2026-08-03", monthlyFee: 300, photo: null }
+    ],
+    payments: [
+      { id: "p1", studentId: "s1", amount: 400, date: "2026-08-19", method: "Cash", receiptNo: "0001" },
+      { id: "p2", studentId: "s1", amount: 200, date: "2026-08-19", method: "Cash", receiptNo: "0004" },
+      { id: "p3", studentId: "s1", amount: 400, date: "2026-08-19", method: "Cash", receiptNo: "0005" }
+    ],
+    attendance: {},
+    classes: [],
+    staff: []
+  };
+}
+
+function sanitizeData(d){
+  const base = emptyData();
+  if (!d || typeof d !== "object") return base;
+  return Object.assign({}, base, d);
+}
+
+let idbPromise = null;
+function openIdb(){
+  if (idbPromise) return idbPromise;
+  idbPromise = new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) { reject(new Error("no-idb")); return; }
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => { req.result.createObjectStore(IDB_STORE); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error("idb-open-failed"));
+  });
+  return idbPromise;
+}
+function idbGet(key){
+  return openIdb().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readonly");
+    const req = tx.objectStore(IDB_STORE).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error("idb-get-failed"));
+  }));
+}
+function idbSet(key, value){
+  return openIdb().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error || new Error("idb-put-failed"));
+  }));
+}
+
+function loadDataAsync(){
+  return idbGet(STORE_KEY).then(stored => {
+    if (stored) return sanitizeData(stored);
+    let legacy = null;
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      legacy = raw ? JSON.parse(raw) : null;
+    } catch (e) {}
+    const clean = sanitizeData(legacy || {});
+    return idbSet(STORE_KEY, clean).then(() => clean).catch(() => clean);
+  }).catch(() => {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      return sanitizeData(raw ? JSON.parse(raw) : {});
+    } catch (e) { return emptyData(); }
+  });
+}
+function save(next){
+  data = next;
+  idbSet(STORE_KEY, data).catch(() => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
+  });
+}
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+function val(id){ const el = document.getElementById(id); return el ? el.value : ""; }
+function badgeInfo(status){
+  return {
+    Paid: ["badge-green", t("filter_paid")],
+    Partial: ["badge-amber", t("filter_partial")],
+    Pending: ["badge-gray", lang() === "en" ? "Due" : "देय"],
+    Overdue: ["badge-red", t("filter_overdue")]
+  }[status] || ["badge-gray", status];
+}
+function avatarHtml(student, size){
+  size = size || 40;
+  if (student.photo) return `<img src="${student.photo}" style="width:${size}px;height:${size}px" class="avatar" alt="${esc(student.name)}">`;
+  return `<div style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.4)}px" class="avatar avatar-fallback">${esc((student.name||"?").charAt(0).toUpperCase())}</div>`;
+}
+
+const I18N = {
+  greet_morning:{hi:"सुप्रभात",en:"Good morning"}, greet_day:{hi:"नमस्ते",en:"Hello"}, greet_evening:{hi:"शुभ संध्या",en:"Good evening"},
+  teacher_fallback:{hi:"टीचर",en:"Teacher"},
+  nav_home:{hi:"होम",en:"Home"}, nav_students:{hi:"छात्र",en:"Students"}, nav_attendance:{hi:"हाज़िरी",en:"Attendance"}, nav_fees:{hi:"फीस",en:"Fees"}, nav_more:{hi:"और",en:"More"},
+  stat_total_students:{hi:"कुल छात्र",en:"Total Students"}, stat_today_att:{hi:"आज हाज़िरी",en:"Today's Attendance"}, stat_month_fees:{hi:"इस माह फीस",en:"This Month's Fees"},
+  stat_due_fees:{hi:"बकाया फीस",en:"Due Fees"}, stat_overdue:{hi:"ओवरड्यू",en:"Overdue"}, stat_today_classes:{hi:"आज क्लास",en:"Today's Classes"},
+  pending:{hi:"बाकी",en:"Pending"},
+  qa_add_student:{hi:"छात्र जोड़ें",en:"Add Student"}, qa_attendance:{hi:"हाज़िरी",en:"Attendance"}, qa_collect_fee:{hi:"फीस लें",en:"Collect Fee"}, qa_report:{hi:"रिपोर्ट",en:"Report"},
+  search_students_ph:{hi:"Search by name, class or mobile",en:"Search by name, class or mobile"},
+  all_students_heading:{hi:"All Students",en:"All Students"},
+  no_students_found:{hi:"No students found.",en:"No students found."},
+  edit_student:{hi:"Edit Student",en:"Edit Student"}, add_new_student:{hi:"Add New Student",en:"Add New Student"},
+  f_name:{hi:"Student Name *",en:"Student Name *"}, f_parent:{hi:"Parent's Name",en:"Parent's Name"}, f_mobile:{hi:"Mobile Number",en:"Mobile Number"},
+  f_class:{hi:"Class",en:"Class"}, f_batch:{hi:"Batch",en:"Batch"}, f_join:{hi:"Joining Date *",en:"Joining Date *"}, f_fee:{hi:"Monthly Fee",en:"Monthly Fee"},
+  cancel:{hi:"Cancel",en:"Cancel"}, save:{hi:"Save",en:"Save"},
+  all:{hi:"All",en:"All"}, collect_fee_btn:{hi:"💰 Collect Fee",en:"💰 Collect Fee"},
+  filter_due:{hi:"Due",en:"Due"}, filter_overdue:{hi:"Overdue",en:"Overdue"}, filter_partial:{hi:"Partial",en:"Partial"}, filter_paid:{hi:"Paid",en:"Paid"},
+  next_due:{hi:"Next due:",en:"Next due:"}, no_records:{hi:"No records found",en:"No records found"}
+};
+
+function lang(){ return (data && data.settings && data.settings.lang === "en") ? "en" : "hi"; }
+function t(key){ const row = I18N[key]; if (!row) return key; return row[lang()] || row.en || key; }
+
+let data = emptyData();
+let ui = {
+  tab: "students",
+  toast: "",
+  fees: { filter: "all" },
+  ledgerStudentId: null,
+  editStudentId: null,
+  payStudentId: null,
+  showAddStudent: false,
+  searchQuery: ""
+};
+
+let toastTimer = null;
+function showToast(msg){
+  ui.toast = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { ui.toast = ""; render(); }, 2200);
+}
+
+function renderHeader(){
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? t("greet_morning") : hour < 17 ? t("greet_day") : t("greet_evening");
+  return `<header class="header">
+    <div class="lang-toggle">
+      <button type="button" class="lang-btn ${lang()==='hi'?'active':''}" data-action="set-lang" data-lang="hi">हि</button>
+      <button type="button" class="lang-btn ${lang()==='en'?'active':''}" data-action="set-lang" data-lang="en">EN</button>
+    </div>
+    <div class="header-inner">
+      <div class="header-logo">SS</div>
+      <div>
+        <p class="header-greet">${esc(greet)},</p>
+        <h1 class="header-title">${esc(data.settings.teacher || t("teacher_fallback"))} 👋</h1>
+      </div>
+    </div>
+    <p class="header-name">${esc(data.settings.name)}</p>
+  </header>`;
+}
+
+function renderNav(){
+  const items = [
+    { id:"home", label:t("nav_home"), icon:"🏠" },
+    { id:"students", label:t("nav_students"), icon:"🎓" },
+    { id:"attendance", label:t("nav_attendance"), icon:"📅" },
+    { id:"fees", label:t("nav_fees"), icon:"💰" },
+    { id:"more", label:t("nav_more"), icon:"⚙️" },
+  ];
+  return `<nav class="bottom-nav"><div class="bottom-nav-inner">
+    ${items.map(it => `<button type="button" class="nav-btn ${ui.tab===it.id?'active':''}" data-action="set-tab" data-tab="${it.id}"><span class="nav-icon">${it.icon}</span><span class="nav-label">${esc(it.label)}</span></button>`).join("")}
+  </div></nav>`;
+}
+
+function screenHome(){
+  const today = new Date();
+  const active = data.students.filter(s => s.status !== "Inactive");
+  const feeInfos = active.map(s => ({ s, f: feeInfo(s, data.payments, today) }));
+  const cur = esc(data.settings.currency);
+
+  const collectedThisMonth = data.payments.filter(p => { const d = new Date(p.date); return d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear(); }).reduce((s, p) => s + Number(p.amount), 0);
+  const pending = feeInfos.reduce((s, x) => s + (x.f.status !== "Overdue" ? x.f.outstanding : 0), 0);
+
+  return `<div class="stack-md">
+    <div class="stats-grid">
+      <div class="stat-card" data-action="set-tab" data-tab="students"><div class="stat-top"><p class="stat-label">${esc(t("stat_total_students"))}</p><span>🎓</span></div><p class="stat-value" style="color:var(--navy)">${active.length}</p></div>
+      <div class="stat-card" data-action="set-tab" data-tab="attendance"><div class="stat-top"><p class="stat-label">${esc(t("stat_today_att"))}</p><span>✅</span></div><p class="stat-value" style="color:var(--green)">${t("pending")}</p></div>
+      <div class="stat-card" data-action="set-tab" data-tab="fees"><div class="stat-top"><p class="stat-label">${esc(t("stat_month_fees"))}</p><span>💵</span></div><p class="stat-value" style="color:var(--amber)">${cur}${collectedThisMonth}</p></div>
+      <div class="stat-card" data-action="set-tab" data-tab="fees"><div class="stat-top"><p class="stat-label">${esc(t("stat_due_fees"))}</p><span>⏳</span></div><p class="stat-value" style="color:var(--amber-dark)">${cur}${pending}</p></div>
+    </div>
+    <div class="quick-grid">
+      <button type="button" class="quick-btn" data-action="open-add-student"><span style="font-size:18px;">➕</span><span style="font-size:10px;font-weight:600;">Add Student</span></button>
+      <button type="button" class="quick-btn" data-action="set-tab" data-tab="attendance"><span style="font-size:18px;">✓</span><span style="font-size:10px;font-weight:600;">Attendance</span></button>
+      <button type="button" class="quick-btn" data-action="set-tab" data-tab="fees"><span style="font-size:18px;">💰</span><span style="font-size:10px;font-weight:600;">Fees</span></button>
+      <button type="button" class="quick-btn" data-action="set-tab" data-tab="more"><span style="font-size:18px;">📊</span><span style="font-size:10px;font-weight:600;">Report</span></button>
+    </div>
+  </div>`;
+}
+
+function screenStudents(){
+  const q = (ui.searchQuery || "").toLowerCase();
+  const filtered = data.students.filter(s => (s.name||"").toLowerCase().includes(q) || (s.className||"").toLowerCase().includes(q) || (s.mobile||"").includes(q));
+  const cur = esc(data.settings.currency);
+
+  return `<div class="card stack-sm">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="font-size:17px;margin:0;font-weight:700;color:var(--navy);">🧑‍🎓 ${esc(t("all_students_heading"))}</h2>
+      <button type="button" class="btn-add" data-action="open-add-student">+ Add Student</button>
+    </div>
+    <input id="std-search" class="input" placeholder="${esc(t("search_students_ph"))}" value="${esc(ui.searchQuery)}">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Class</th>
+            <th>Joining Date</th>
+            <th>Monthly Fee</th>
+            <th>Total Due</th>
+            <th>Paid</th>
+            <th>Balance</th>
+            <th style="text-align:center;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.length === 0 ? `<tr><td colspan="9" class="empty-note">${esc(t("no_students_found"))}</td></tr>` :
+            filtered.map((s, idx) => {
+              const f = feeInfo(s, data.payments);
+              return `<tr>
+                <td style="color:var(--gray);">${idx+1}</td>
+                <td><div style="display:flex;align-items:center;gap:6px;cursor:pointer;" data-action="open-ledger" data-id="${s.id}">${avatarHtml(s, 24)}<b>${esc(s.name)}</b></div></td>
+                <td>${esc(s.className||"—")}</td>
+                <td>${fmt(new Date(s.joiningDate))}</td>
+                <td>${cur}${s.monthlyFee}</td>
+                <td>${cur}${f.totalExpected}</td>
+                <td style="color:var(--green);font-weight:600;">${cur}${f.totalPaid}</td>
+                <td style="color:${f.outstanding>0?'var(--red)':'var(--navy)'};font-weight:600;">${cur}${f.outstanding}</td>
+                <td style="text-align:center;"><button type="button" class="fee-action-btn fee-btn-view" data-action="open-ledger" data-id="${s.id}">View</button></td>
+              </tr>`;
+            }).join("")
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function screenFees(){
+  const active = data.students.filter(s => s.status !== "Inactive");
+  const withFee = active.map(s => ({ s, f: feeInfo(s, data.payments) }));
+  const filter = ui.fees.filter;
+  const filtered = withFee.filter(({ f }) => {
+    if (filter === "all") return true;
+    if (filter === "due") return f.outstanding > 0;
+    if (filter === "overdue") return f.status === "Overdue";
+    if (filter === "partial") return f.status === "Partial";
+    if (filter === "paid") return f.status === "Paid";
+    return true;
+  });
+  const cur = esc(data.settings.currency);
+  const filters = [
+    { key: "all", label: t("all") },
+    { key: "due", label: t("filter_due") },
+    { key: "overdue", label: t("filter_overdue") },
+    { key: "partial", label: t("filter_partial") },
+    { key: "paid", label: t("filter_paid") },
+  ];
+
+  let html = `<div class="stack-sm">
+    <button type="button" class="btn btn-primary btn-block btn-disabled">${esc(t("collect_fee_btn"))}</button>
+    <div class="pill-scroll">
+      ${filters.map(b => `<button type="button" class="pill outline ${filter===b.key?'active':''}" data-action="fees-filter" data-filter="${b.key}">${esc(b.label)}</button>`).join("")}
+    </div>
+    <div class="stack-xs">`;
+
+  filtered.forEach(({ s, f }) => {
+    const b = badgeInfo(f.status);
+    html += `<div class="fee-list-card">
+      ${avatarHtml(s, 42)}
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <p style="font-weight:700;font-size:14px;margin:0;">${esc(s.name)}</p>
+          <button type="button" class="fee-action-btn fee-btn-pay" data-action="open-pay" data-id="${s.id}">💳 Pay</button>
+          <button type="button" class="fee-action-btn fee-btn-edit" data-action="open-edit" data-id="${s.id}">✏️ Edit</button>
+          <button type="button" class="fee-action-btn fee-btn-view" data-action="open-ledger" data-id="${s.id}">👁️ View</button>
+        </div>
+        <p class="hint" style="margin-top:2px;">${esc(t("next_due"))} ${fmt(f.nextDue)}</p>
+      </div>
+      <div style="text-align:right;">
+        <p style="font-weight:700;font-size:14px;margin:0;">${cur}${f.outstanding}</p>
+        <span class="badge ${b[0]}">${b[1]}</span>
+      </div>
+    </div>`;
+  });
+
+  if (filtered.length === 0) html += `<p class="empty-note">${esc(t("no_records"))}</p>`;
+  html += `</div></div>`;
+  return html;
+}
+
+function renderAddStudentModal(){
+  if (!ui.showAddStudent) return "";
+  return `<div class="modal-overlay">
+    <div class="ledger-modal" style="max-width:440px;">
+      <h3 style="margin:0 0 12px;font-size:16px;">+ ${esc(t("add_new_student"))}</h3>
+      <div class="field"><label class="label">${esc(t("f_name"))}</label><input id="add-name" class="input" placeholder="e.g. Rahul Kumar"></div>
+      <div class="field"><label class="label">${esc(t("f_parent"))}</label><input id="add-parent" class="input"></div>
+      <div class="field"><label class="label">${esc(t("f_mobile"))}</label><input id="add-mobile" class="input" type="tel"></div>
+      <div class="form-grid-2">
+        <div class="field"><label class="label">${esc(t("f_class"))}</label><input id="add-class" class="input" placeholder="e.g. 8"></div>
+        <div class="field"><label class="label">${esc(t("f_batch"))}</label><input id="add-batch" class="input" placeholder="e.g. Morning"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field"><label class="label">${esc(t("f_join"))}</label><input id="add-join" type="date" class="input" value="${isoDate(new Date())}"></div>
+        <div class="field"><label class="label">${esc(t("f_fee"))} (${esc(data.settings.currency)}) *</label><input id="add-fee" type="number" class="input" placeholder="e.g. 500"></div>
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button type="button" class="btn btn-secondary" data-action="close-add-student">${esc(t("cancel"))}</button>
+        <button type="button" class="btn btn-primary" data-action="save-add-student">${esc(t("save"))}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderLedgerModal(){
+  if (!ui.ledgerStudentId) return "";
+  const student = data.students.find(s => s.id === ui.ledgerStudentId);
+  if (!student) return "";
+  const f = feeInfo(student, data.payments);
+  const cur = esc(data.settings.currency);
+  const ledger = getMonthlyLedger(student, data.payments);
+  const myPayments = data.payments.filter(p => p.studentId === student.id).sort((a,b) => new Date(b.date) - new Date(a.date));
+
+  return `<div class="modal-overlay">
+    <div class="ledger-modal">
+      <div class="ledger-header">
+        <h3 style="margin:0;font-size:16px;display:flex;align-items:center;gap:6px;">
+          <span style="display:inline-block;width:10px;height:10px;background:#2563eb;border-radius:2px;"></span>
+          ${esc(student.name)} — Fee Ledger
+        </h3>
+        <button type="button" style="border:none;background:#eee;border-radius:50%;width:26px;height:26px;cursor:pointer;" data-action="close-ledger">✕</button>
+      </div>
+
+      <div class="ledger-mini-grid">
+        <div class="ledger-mini-box"><p class="ledger-mini-label">Class</p><p class="ledger-mini-val">${esc(student.className||"—")}</p></div>
+        <div class="ledger-mini-box"><p class="ledger-mini-label">Joining</p><p class="ledger-mini-val">${esc(student.joiningDate)}</p></div>
+        <div class="ledger-mini-box"><p class="ledger-mini-label">Total Due</p><p class="ledger-mini-val">${cur}${f.totalExpected}</p></div>
+        <div class="ledger-mini-box"><p class="ledger-mini-label">Outstanding</p><p class="ledger-mini-val" style="color:var(--red)">${cur}${f.outstanding}</p></div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Due Date</th>
+              <th>Monthly Fee</th>
+              <th>Payment</th>
+              <th>Balance</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${ledger.map(row => `
+              <tr>
+                <td style="font-weight:600;">${row.monthName}</td>
+                <td>${row.dueDate}</td>
+                <td>${cur}${row.fee}</td>
+                <td style="color:var(--green);font-weight:600;">${cur}${row.payment}</td>
+                <td style="color:${row.balance>0?'var(--red)':'var(--navy)'};font-weight:600;">${cur}${row.balance}</td>
+                <td><span class="badge ${badgeInfo(row.status)[0]}">${row.status}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin:18px 0 6px;font-size:14px;">Payment History</h4>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Mode</th>
+              <th>Receipt</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${myPayments.length === 0 ? `<tr><td colspan="4" class="empty-note">No payments yet</td></tr>` : 
+              myPayments.map(p => `
+                <tr>
+                  <td>${p.date}</td>
+                  <td style="color:var(--green);font-weight:700;">${cur}${p.amount}</td>
+                  <td>${esc(p.method)}</td>
+                  <td>#${esc(p.receiptNo)}</td>
+                </tr>
+              `).join("")
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderEditModal(){
+  if (!ui.editStudentId) return "";
+  const s = data.students.find(x => x.id === ui.editStudentId);
+  if (!s) return "";
+
+  return `<div class="modal-overlay">
+    <div class="ledger-modal" style="max-width:440px;">
+      <h3 style="margin:0 0 12px;">${esc(t("edit_student"))}</h3>
+      <div class="field"><label class="label">${esc(t("f_name"))}</label><input id="edt-name" class="input" value="${esc(s.name)}"></div>
+      <div class="field"><label class="label">${esc(t("f_parent"))}</label><input id="edt-parent" class="input" value="${esc(s.parentName)}"></div>
+      <div class="field"><label class="label">${esc(t("f_mobile"))}</label><input id="edt-mobile" class="input" value="${esc(s.mobile)}"></div>
+      <div class="form-grid-2">
+        <div class="field"><label class="label">${esc(t("f_class"))}</label><input id="edt-class" class="input" value="${esc(s.className)}"></div>
+        <div class="field"><label class="label">${esc(t("f_batch"))}</label><input id="edt-batch" class="input" value="${esc(s.batch)}"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field"><label class="label">${esc(t("f_join"))}</label><input id="edt-join" type="date" class="input" value="${s.joiningDate}"></div>
+        <div class="field"><label class="label">${esc(t("f_fee"))}</label><input id="edt-fee" type="number" class="input" value="${s.monthlyFee}"></div>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button type="button" class="btn btn-secondary" data-action="close-edit">${esc(t("cancel"))}</button>
+        <button type="button" class="btn btn-primary" data-action="save-edit">${esc(t("save"))}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderPayModal(){
+  if (!ui.payStudentId) return "";
+  const s = data.students.find(x => x.id === ui.payStudentId);
+  if (!s) return "";
+  const f = feeInfo(s, data.payments);
+
+  return `<div class="modal-overlay">
+    <div class="ledger-modal" style="max-width:400px;">
+      <h3 style="margin:0 0 12px;">Collect Fee: ${esc(s.name)}</h3>
+      <div class="field"><label class="label">Amount (${esc(data.settings.currency)})</label><input id="pay-amount" type="number" class="input" value="${f.outstanding>0?f.outstanding:s.monthlyFee}"></div>
+      <div class="field"><label class="label">Payment Mode</label>
+        <select id="pay-mode" class="input"><option>Cash</option><option>UPI</option><option>Bank</option></select>
+      </div>
+      <div class="field"><label class="label">Date</label><input id="pay-date" type="date" class="input" value="${isoDate(new Date())}"></div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button type="button" class="btn btn-secondary" data-action="close-pay">${esc(t("cancel"))}</button>
+        <button type="button" class="btn btn-green" data-action="save-pay">Submit Payment</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderApp(){
+  let content = "";
+  if(ui.tab === "home") content = screenHome();
+  else if(ui.tab === "students") content = screenStudents();
+  else if(ui.tab === "fees") content = screenFees();
+  else content = screenStudents();
+
+  return `<div class="app">
+    ${renderHeader()}
+    <main class="main">${content}</main>
+    ${renderAddStudentModal()}
+    ${renderLedgerModal()}
+    ${renderEditModal()}
+    ${renderPayModal()}
+    ${ui.toast ? `<div class="toast">${esc(ui.toast)}</div>` : ""}
+    ${renderNav()}
+  </div>`;
+}
+
+const root = document.getElementById("root");
+function render(){ root.innerHTML = renderApp(); }
+
+function handleClick(e){
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const act = btn.dataset.action;
+
+  switch(act){
+    case "set-tab":
+      ui.tab = btn.dataset.tab;
+      render();
+      break;
+    case "set-lang":
+      data.settings.lang = btn.dataset.lang;
+      save(data);
+      render();
+      break;
+    case "fees-filter":
+      ui.fees.filter = btn.dataset.filter;
+      render();
+      break;
+    case "open-add-student":
+      ui.showAddStudent = true;
+      render();
+      break;
+    case "close-add-student":
+      ui.showAddStudent = false;
+      render();
+      break;
+    case "save-add-student": {
+      const name = val("add-name").trim();
+      const parentName = val("add-parent").trim();
+      const mobile = val("add-mobile").trim();
+      const className = val("add-class").trim();
+      const batch = val("add-batch").trim();
+      const joiningDate = val("add-join") || isoDate(new Date());
+      const monthlyFee = Number(val("add-fee"));
+
+      if (!name) { alert("Please enter student name"); return; }
+      if (!monthlyFee || monthlyFee <= 0) { alert("Please enter monthly fee"); return; }
+
+      data.students.push({
+        id: uid(),
+        status: "Active",
+        name,
+        parentName,
+        mobile,
+        className,
+        batch,
+        joiningDate,
+        monthlyFee,
+        photo: null
+      });
+      save(data);
+      ui.showAddStudent = false;
+      showToast("Student Added Successfully!");
+      render();
+      break;
+    }
+    case "open-ledger":
+      ui.ledgerStudentId = btn.dataset.id;
+      render();
+      break;
+    case "close-ledger":
+      ui.ledgerStudentId = null;
+      render();
+      break;
+    case "open-edit":
+      ui.editStudentId = btn.dataset.id;
+      render();
+      break;
+    case "close-edit":
+      ui.editStudentId = null;
+      render();
+      break;
+    case "save-edit": {
+      const s = data.students.find(x => x.id === ui.editStudentId);
+      if (s) {
+        s.name = val("edt-name").trim() || s.name;
+        s.parentName = val("edt-parent").trim();
+        s.mobile = val("edt-mobile").trim();
+        s.className = val("edt-class").trim();
+        s.batch = val("edt-batch").trim();
+        s.joiningDate = val("edt-join") || s.joiningDate;
+        s.monthlyFee = Number(val("edt-fee")) || s.monthlyFee;
+        save(data);
+        ui.editStudentId = null;
+        showToast("Student details updated");
+        render();
+      }
+      break;
+    }
+    case "open-pay":
+      ui.payStudentId = btn.dataset.id;
+      render();
+      break;
+    case "close-pay":
+      ui.payStudentId = null;
+      render();
+      break;
+    case "save-pay": {
+      const amt = Number(val("pay-amount"));
+      if (amt > 0) {
+        data.payments.push({
+          id: uid(),
+          studentId: ui.payStudentId,
+          amount: amt,
+          date: val("pay-date") || isoDate(new Date()),
+          method: val("pay-mode") || "Cash",
+          receiptNo: (data.payments.length + 1).toString().padStart(4, "0")
+        });
+        save(data);
+        ui.payStudentId = null;
+        showToast("Payment recorded");
+        render();
+      }
+      break;
+    }
+  }
+}
+
+function handleInput(e){
+  if(e.target.id === "std-search"){
+    ui.searchQuery = e.target.value;
+    render();
+  }
+}
+
+root.addEventListener("click", handleClick);
+root.addEventListener("input", handleInput);
+
+loadDataAsync().then(d => { 
+  data = d; 
+  render(); 
+}).catch(() => { 
+  data = emptyData(); 
+  render(); 
+});
+
+})();
+</script>
+</body>
+</html>
+
+
